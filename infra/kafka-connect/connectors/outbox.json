@@ -1,0 +1,31 @@
+{
+    "name": "outbox",
+    "config": {
+        "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+        "plugin.name": "pgoutput",
+        "database.hostname": "postgres",
+        "database.port": "5432",
+        "database.user": "debezium",
+        "database.password": "${env:PASSWORD_DEBEZIUM}",
+        "database.dbname": "${env:POSTGRES_DB}",
+        "topic.prefix": "outbox",
+        "slot.name": "dbz_outbox_slot",
+        "publication.name": "dbz_outbox_publication",
+        "publication.autocreate.mode": "disabled",
+        "snapshot.mode": "initial",
+        "publish_via_partition_root": "true",
+        "table.include.list": "base_handler.outbox_messages",
+        "transforms": "outbox",
+        "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",
+        "transforms.outbox.table.field.event.id": "id",
+        "transforms.outbox.table.field.event.key": "aggregate_id",
+        "transforms.outbox.route.by.field": "aggregate_type",
+        "transforms.outbox.table.field.event.payload": "payload",
+		"transforms.outbox.table.fields.additional.placement": "type:header:type,traceparent:header:traceparent",
+		"key.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "value.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "value.converter.schemas.enable": "false",
+        "heartbeat.interval.ms": 5000,
+        "heartbeat.action.query": "UPDATE base_data.debezium_heartbeat SET ts=clock_timestamp();"
+    }
+}

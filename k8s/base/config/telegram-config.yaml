@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telegram-config
+  namespace: torin
+
+data:
+  managerService__BaseUrl: "http://manager:5001"
+
+  #Kafka
+  Kafka__Topics__reactions: "reactions"
+  Kafka__Topics__reactions_general: "reactions_general"
+  Kafka__Topics__user: "user"
+  Kafka__Topics__messages: "messages"
+  Kafka__Topics__messages_properties: "messages_properties"
+  Kafka__Topics__messages_entities: "messages_entities"
+  Kafka__Topics__chat: "chat"
+  Kafka__Topics__admin_chats: "admin_chats"
+  Kafka__Topics__gifts: "gifts"
+  Kafka__Topics__task_chats: "task_chats"
+  Kafka__Topics__word_group_all: "word_group_all"
+  Kafka__Topics__logs_handlers: "logs_handlers"
+  Kafka__CommandsHandlerTopic: "outbox.event.handler"
+  Kafka__CommandsSessionTopic: "outbox.event.session"
+  Kafka__EventTopic: "telegram.events"
+  Kafka__HeartbeatTopic: "worker.events"
+  Kafka__GroupId: "telegram-workers-v1"
+
+  #Postgres
+  Postgre__Scheme: "base_handler"
+  Postgre__TableSessions: "sessions"
+
+  #Worker
+  Worker__Capacity: "1000"
+  
+  #Parse settings
+  Parse__DaysDelayMessage: "1"
+  Parse__DaysDelayParseUser: "3"
+  Parse__BatchForKafka: "50"
+  Parse__BatchForUser: "100"
+  Parse__TotalDetectPrivate: "4"
+  Parse__TotalSendRequest: "20"
+  Parse__DelayResolveUsernameS: "200"
+  Parse__DelayGetFullChatS: "1"
+  Parse__DelayLoaderGroupS: "300"
+  Parse__DelayUpdateGroupH: "4"
+  Parse__DelayParseGiftsMS: "1500"
+  Parse__DelayParseMessageMS: "1500"
+  Parse__DelayParseRepliesMS: "1500"
+  Parse__DelayJoinChannelS: "10"
+  Parse__DelayRestartM: "1440"
+  Parse__CountMessagesParseOnChat: "30000"
+  Parse__ParseMessage: "true"
+  Parse__ParseMessageOnMessages: "true"
+  Parse__ParseMessageOnProperties: "true"
+  Parse__ParseMessageOnEntities: "true"
+  Parse__ParseMessageOnReactions: "true"
+  Parse__ParseMessageOnReactionsGeneral: "true"
+  Parse__ParseMessageOnUsers: "true"
+  Parse__ParseMessageRubikonDays: "60"
+  Parse__ParseUser: "true"
+  Parse__ParseGifts: "true"

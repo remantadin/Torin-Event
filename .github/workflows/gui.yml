@@ -1,0 +1,48 @@
+name: GUIService CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'services/gui/**'
+  pull_request:
+    paths:
+      - 'services/gui/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: services/gui
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Grant permission
+        run: chmod +x mvnw
+
+      - name: Test and package
+        run: ./mvnw clean package
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t torin/guiservice:${GITHUB_SHA} \
+            -t torin/guiservice:latest \
+            .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: guiservice-build
+          path: services/gui/target/*.jar
+          if-no-files-found: error

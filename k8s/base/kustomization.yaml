@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+
+  # ConfigMaps
+  - config/common-config.yaml
+  - config/manager-config.yaml
+  - config/reactor-config.yaml
+  - config/gui-config.yaml
+  - config/writer-config.yaml
+  - config/telegram-config.yaml
+
+  # Manager
+  - managerservice/deployment.yaml
+  #- managerservice/external-service.yaml
+  - managerservice/service.yaml
+  
+  # Reactor
+  - reactorservice/deployment.yaml
+  - reactorservice/external-service.yaml
+  - reactorservice/service.yaml
+
+  # Writer
+  - writerservice/statefulset.yaml
+  - writerservice/service.yaml
+
+  # DBService
+  - guiservice/deployment.yaml
+  - guiservice/external-service.yaml
+
+  # Telegram Worker
+  - telegramservice/statefulset.yaml
+  
+  # Monitoring
+  - servicemonitors/manager.yaml
+  - servicemonitors/reactor.yaml
+  - servicemonitors/writer.yaml
+  - servicemonitors/otel-collector-servicemonitor.yaml

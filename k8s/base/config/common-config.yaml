@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: common-config
+  namespace: torin
+data:
+  # Kafka
+  KAFKA_BOOTSTRAP_SERVERS: "host.docker.internal:9094"
+  
+  # OTLP
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector-opentelemetry-collector.torin.svc.cluster.local:4318"
+  OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+  OTEL_TRACES_EXPORTER: "otlp"
+  OTEL_TRACES_SAMPLER: "parentbased_always_on"
+  OTEL_PROPAGATORS: "tracecontext,baggage"
+  OTEL_LOGS_EXPORTER: "none"
+  
+  #Postgres
+  POSTGRES_HOST: "host.docker.internal"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "temp"
+  
+  #Redis
+  REDIS_HOST: "host.docker.internal"
+  REDIS_PORT: "6379"
+  
+  # Elasticsearch
+  ES_URIS: "http://host.docker.internal:9200"
+  ES_HTTPS: "false"
+  

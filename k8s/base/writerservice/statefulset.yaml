@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: writer
+  namespace: torin
+
+spec:
+  serviceName: writer
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: writer
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: writer
+
+    spec:
+      containers:
+        - name: writer
+          image: torin/writerservice:1.0
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms512m -Xmx1200m"
+                    
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: writer-secret
+                  key: POSTGRES_USER
+                    
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: writer-secret
+                  key: POSTGRES_PASSWORD
+                  
+            - name: OTEL_SERVICE_NAME
+              value: "writer"
+
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment.name=prod,k8s.namespace.name=torin"
+
+          envFrom:
+            - configMapRef:
+                name: common-config
+          
+            - configMapRef:
+                name: writer-config
+
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"

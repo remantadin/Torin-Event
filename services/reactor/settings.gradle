@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'reactor'
+
+include 'app'
+include 'core'
+include 'es-reactive'
+include 'redis-reactive'
+include 'postgres-reactive'
+include 'analytic-core'

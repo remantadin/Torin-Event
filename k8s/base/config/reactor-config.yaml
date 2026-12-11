@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reactor-config
+  namespace: torin
+data:
+  REACTOR_PORT: "5005"
+
+  MANAGER_HOST: "manager"
+  MANAGER_PORT: "5001"
+  
+  REDIS_DATABASE: "0"
+  REDIS_TIMEOUT: "2s"
+  REDIS_CONNECT_TIMEOUT: "2s"
+  

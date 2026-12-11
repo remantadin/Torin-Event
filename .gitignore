@@ -1,0 +1,153 @@
+
+# =========================================================
+# COMMON / LOCAL FILES
+# =========================================================
+
+HELP.md
+.env
+.env.*
+*.env
+*.env.*
+!*.example.env
+!.env.example
+!.env.*.example
+!.example.*.env
+!example.env
+
+# Local application configuration
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# Local secrets and credentials
+secrets.json
+**/secrets.json
+**/secrets/
+**/*secret*.yaml
+**/*secret*.yml
+**/*secret*.json
+
+# Certificates and private keys
+**/certs/**
+!**/certs/.gitkeep
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+
+# =========================================================
+# JAVA / SPRING / GRADLE / MAVEN
+# =========================================================
+
+# Gradle
+.gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Maven
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Java compiled files
+*.class
+
+# Maven wrapper generated binary
+.mvn/wrapper/maven-wrapper.jar
+
+
+# =========================================================
+# .NET
+# =========================================================
+
+bin/
+obj/
+out/
+publish/
+
+# Local ASP.NET Core configuration
+appsettings.Development.json
+appsettings.Local.json
+
+# Visual Studio user secrets
+**/Properties/launchSettings.json
+
+# .NET tools and local SDK files
+.dotnet/
+tools/
+
+
+# =========================================================
+# IDE / EDITORS
+# =========================================================
+
+# IntelliJ IDEA / Rider
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse / Spring Tool Suite
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.apt_generated
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# VS Code
+.vscode/
+
+
+# =========================================================
+# RUNTIME / LOGS / TEMPORARY FILES
+# =========================================================
+
+*.log
+*.tmp
+Logs/
+logs/
+
+# Crash dumps
+*.dmp
+*.dump
+
+
+# =========================================================
+# INFRASTRUCTURE / LOCAL DATA
+# =========================================================
+
+# Local database and container data
+infra/**/data/
+
+# Logstash runtime state
+**/logstash/state/
+
+# Backups
+**/backup/
+**/backups/
+
+# Local Kubernetes / Helm generated files
+*.bak
+*.orig
+
+
+# =========================================================
+# OS FILES
+# =========================================================
+
+.DS_Store
+Thumbs.db
+Desktop.ini

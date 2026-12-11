@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Torin</title>
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/notification.css" />
+    <link rel="stylesheet" href="css/status.css" />
+    <link rel="stylesheet" href="css/tooltip.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+</head>
+
+<body style="padding-top: 60px;">
+
+    <header>
+        <nav
+            class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3 fixed-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" th:href="@{/}">Torin</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <button type="button" class="btn text-dark" onclick="openHandlerModal()">
+                                Add handler
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="btn text-dark" onclick="openSessionModal()">
+                                Create session
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="btn text-dark" onclick="runAll()">
+                                Run all
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="btn text-dark" onclick="stopAll()">
+                                Stop all
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="btn text-dark" th:data-key="${keyForLogsWriters}"
+                                onclick="openLogTab(this)">
+                                Writers logs
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="btn text-dark" onclick="openLogTab(this, 'error')">
+                                Error filter
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            <button id="scrollToTopBtn" title="Up">&#8679;</button>
+            <div class="container py-4">
+
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+
+                    <div class="stats-container" style="margin: 0 0 5px 0;">
+                        <table class="stats-table">
+                            <tr>
+                                <td>
+                                    <strong>Active writers:</strong>
+                                    <span id="activeWriters">0</span>
+                                </td>
+                                <td>
+                                    <div class="tooltip-container">
+                                        <button id="hoverTarget" class="btn btn-icon" type="button"
+                                            aria-label="Writer metrics">
+                                            <i class="bi bi-gear"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="stats-container">
+                        <table class="stats-table">
+                            <tr>
+                                <td>
+                                    <strong>Active:</strong>
+                                    <span id="runningHandlers" th:text="${runningCount}+ '/' + ${handlersCount}"></span>
+                                </td>
+                                <td>
+                                    <strong>Active workers:</strong>
+                                    <span id="activeWorkers" th:text="${onlineWorker}"></span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="notification-wrapper position-relative">
+
+                        <button id="notificationBtn" class="notification-toggle" type="button"
+                            aria-label="Notifications" aria-expanded="false">
+
+                            <i class="bi bi-bell"></i>
+
+                            <span id="notificationCount" class="notification-badge">
+                                0
+                            </span>
+                        </button>
+
+                        <div id="notificationDropdown" class="notification-dropdown">
+
+                            <div class="notification-header">
+                                <div>
+                                    <h6>Notifications</h6>
+                                    <small id="notificationSubtitle">You're all caught up</small>
+                                </div>
+
+                                <button id="clearNotifications" type="button">
+                                    <i class="bi bi-check2-all"></i>
+                                    Clear all
+                                </button>
+                            </div>
+
+                            <div id="notificationList" class="notification-list">
+
+                                <!-- Notifications rendered here -->
+
+                            </div>
+
+                            <div class="notification-footer">
+                                <i class="bi bi-shield-check"></i>
+                                Torin Notification Center
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 handler-grid" style="padding-top: 20px;">
+
+                    <div class="col" th:each="handler : ${handlers}" th:data-handler-id="${handler.id}" th:id="'handler_' + ${handler.id}">
+
+                        <div class="card handler-card border-0 h-100">
+                            <div class="card-body d-flex flex-column">
+
+                                <div class="handler-header">
+                                    <div class="handler-title">
+                                        <h5 class="handler-name" th:text="${handler.nameHandler}">
+                                            HandlerName
+                                        </h5>
+
+                                        <span class="handler-id">
+                                            <i class="bi bi-hash"></i>
+                                            <span th:text="${handler.id}"></span>
+                                        </span>
+                                    </div>
+
+                                    <button th:id="'showLogs_' + ${handler.id}"
+                                        class="btn btn-outline-light btn-sm handler-logs-btn"
+                                        th:data-key="${handler.id}" onclick="openLogTab(this)">
+                                        <i class="bi bi-journal-text me-1"></i>
+                                        Logs
+                                    </button>
+                                </div>
+
+                                <div class="handler-meta">
+
+                                    <span th:id="'status_' + ${handler.id}" class="handler-status"
+                                        th:data-handler-id="${handler.id}" th:text="${handler.actualState}">
+                                        STOPPED
+                                    </span>
+
+                                    <span th:id="'worker_block_' + ${handler.id}" class="handler-worker" th:style="${handler.workerId != null}
+                              ? 'display: inline-flex;'
+                              : 'display: none;'">
+
+                                        <i class="bi bi-cpu"></i>
+
+                                        <span class="worker-label">Worker</span>
+
+                                        <span th:id="'worker_' + ${handler.id}" class="worker-value"
+                                            th:text="${handler.workerId}">
+                                        </span>
+                                    </span>
+                                </div>
+
+                                <div th:id="'error_container_' + ${handler.id}" class="handler-error" th:style="${handler.lastError != null
+                                and !#strings.isEmpty(handler.lastError)}
+                                ? 'display: block;'
+                                : 'display: none;'">
+
+                                    <div class="handler-error-title">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                        Last error
+                                    </div>
+
+                                    <div th:id="'error_stat_' + ${handler.id}" class="handler-error-message"
+                                        th:text="${handler.lastError}">
+                                    </div>
+                                </div>
+
+                                <div class="handler-actions">
+                                    <button th:id="'start_' + ${handler.id}" class="btn btn-icon" title="Run"
+                                        aria-label="Run handler" th:onclick="'startHandler(' + ${handler.id} + ')'">
+                                        <i class="bi bi-play-fill"></i>
+                                    </button>
+
+                                    <button th:id="'stop_' + ${handler.id}" class="btn btn-icon" title="Stop"
+                                        aria-label="Stop handler" th:onclick="'stopHandler(' + ${handler.id} + ')'"
+                                        disabled>
+                                        <i class="bi bi-stop-fill"></i>
+                                    </button>
+
+                                    <button th:id="'setting_' + ${handler.id}" class="btn btn-icon" title="Settings"
+                                        aria-label="Handler settings" th:onclick="'editHandler(' + ${handler.id} + ')'">
+                                        <i class="bi bi-gear"></i>
+                                    </button>
+
+                                    <div th:id="'spinner_' + ${handler.id}" class="handler-spinner" th:style="${handler.operationInProgress}
+                                        ? 'display: flex;'
+                                        : 'display: none;'">
+
+                                        <div class="spinner-border spinner-border-sm text-info" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </div>
+
+
+                                    <button th:id="'delete_' + ${handler.id}"
+                                        class="btn btn-icon btn-icon-danger ms-auto" title="Delete"
+                                        aria-label="Delete handler" th:onclick="'deleteHandler(' + ${handler.id} + ')'">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+
+                                <details class="handler-details">
+                                    <summary>
+                                        <span>
+                                            <i class="bi bi-sliders2-vertical me-2"></i>
+                                            Details
+                                        </span>
+                                        <i class="bi bi-chevron-down details-chevron"></i>
+                                    </summary>
+
+                                    <div class="handler-details-content">
+
+                                        <div class="detail-row">
+                                            <span class="detail-label">Hash</span>
+                                            <code class="detail-value" th:text="${handler.hash}">hash</code>
+                                        </div>
+
+                                        <div class="detail-row" th:id="'detail_worker_status_row_' + ${handler.id}"
+                                            style="display: none;">
+                                            <span class="detail-label">Worker status</span>
+                                            <span class="detail-value"
+                                                th:id="'detail_worker_status_' + ${handler.id}">—</span>
+                                        </div>
+
+                                        <div class="detail-row" th:id="'detail_last_event_row_' + ${handler.id}"
+                                            style="display: none;">
+                                            <span class="detail-label">Last event</span>
+                                            <span class="detail-value"
+                                                th:id="'detail_last_event_' + ${handler.id}">—</span>
+                                        </div>
+
+                                        <div class="detail-row" th:id="'detail_messages_row_' + ${handler.id}"
+                                            style="display: none;">
+                                            <span class="detail-label">Messages processed</span>
+                                            <span class="detail-value detail-metric"
+                                                th:id="'detail_messages_' + ${handler.id}">0</span>
+                                        </div>
+
+                                        <div class="detail-row" th:id="'detail_messages_sec_row_' + ${handler.id}"
+                                            style="display: none;">
+                                            <span class="detail-label">Messages / sec</span>
+                                            <span class="detail-value detail-metric"
+                                                th:id="'detail_messages_sec_' + ${handler.id}">0</span>
+                                        </div>
+
+                                        <div class="detail-row" th:id="'detail_custom_row_' + ${handler.id}"
+                                            style="display: none;">
+                                            <span class="detail-label"
+                                                th:id="'detail_custom_label_' + ${handler.id}">Info</span>
+                                            <span class="detail-value" th:id="'detail_custom_' + ${handler.id}">—</span>
+                                        </div>
+
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - Torin - <a>Privacy</a>
+        </div>
+    </footer>
+
+    <div class="modal fade" id="HandlerModal" tabindex="-1" aria-labelledby="HandlerLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="HandlerLabel"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="HandlerForm">
+                        <input type="hidden" id="id_handler" name="id" value="null" />
+                        <div class="mb-3">
+                            <label for="select_category" class="form-label">Select a task</label>
+                            <select class="form-select" id="select_category" name="category" required>
+                                <option value="">-- Select --</option>
+                                <option value="PARSE_GROUP">Parsing groups</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Name" class="form-label">Name handler</label>
+                            <input type="text" class="form-control" id="Name" name="nameHandler" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="api_id" class="form-label">API_ID</label>
+                            <input type="text" class="form-control" id="api_id" name="apiId" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="hash" class="form-label">Hash</label>
+                            <input type="text" class="form-control" id="hash" name="hash" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="select_session" class="form-label">Select a session</label>
+                            <select class="form-select" id="select_session" name="phone" required>
+                                <option value="">-- Select --</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input toggle-input" type="checkbox" id="enableDirInputMedia"
+                                data-target="#dirInputBlockMedia" data-required="#DirectoryForMedia">
+                            <label class="form-check-label" for="enableDirInputMedia">Enable media collection</label>
+                        </div>
+                        <div class="mb-3" id="dirInputBlockMedia" style="display: none;">
+                            <label for="DirectoryForMedia" class="form-label">Path to the directory of media</label>
+                            <input type="text" class="form-control" id="DirectoryForMedia" name="directoryForMedia">
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input toggle-input" type="checkbox" id="enableDirInputPhoto"
+                                data-target="#dirInputBlockPhoto" data-required="#DirectoryForPhoto">
+                            <label class="form-check-label" for="enableDirInputPhoto">Enable photo collection</label>
+                        </div>
+                        <div class="mb-3" id="dirInputBlockPhoto" style="display: none;">
+                            <label for="DirectoryForPhoto" class="form-label">Path to the directory of photo</label>
+                            <input type="text" class="form-control" id="DirectoryForPhoto" name="directoryForUserPhoto">
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-success">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="SessionModal" tabindex="-1" aria-labelledby="SessionLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="SessionLabel"></h5>
+                    <button type="button" onclick="sessionStop()" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="SessionForm">
+                        <div class="mb-3">
+                            <label for="api_id" class="form-label">API_ID</label>
+                            <input type="text" class="form-control" id="apiId" name="apiId" value="29079291" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="hash" class="form-label">Hash</label>
+                            <input type="text" class="form-control" id="hash" name="hash"
+                                value="059c251562ee855257c04568d13ad286" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phoneNumber" class="form-label">Phone</label>
+                            <input type="text" class="form-control" id="phoneNumber" name="phone" required>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input toggle-input" type="checkbox" name="withQR"
+                                id="enableForQRCode">
+                            <label class="form-check-label" for="enableForQRCode">Log in via QR code</label>
+                        </div>
+                        <div class="mb-3" id="logInfoQRCode" style="display: none;">
+
+                        </div>
+
+                        <div class="mb-3" id="inputContainer" style="display: none;">
+                            <label for="input_value" id="input_label" class="form-label"></label>
+                            <input type="text" class="form-control" id="input_value" name="Input">
+                            <button type="button" class="btn btn-primary mt-2" id="sendInput">Send</button>
+                        </div>
+
+                        <div class="modal-footer">
+                            <div id="spinner" class="position-absolute bottom-0 start-0 p-3" style="display: none;">
+                                <div class="spinner-border text-light" role="status"
+                                    style="width: 1.5rem; height: 1.5rem;">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                            <button type="button" onclick="sessionStop()" class="btn btn-secondary"
+                                data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" id="button_start" class="btn btn-success">Start</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tooltipBox" class="tooltip-box">
+        <div class="writers-header">
+            <i class="bi bi-activity"></i>
+            Writers metrics
+        </div>
+
+        <div id="writersMetrics" class="writers-list">
+            <div class="writers-empty">
+                No active writers
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs/lib/stomp.min.js"></script>
+    <script src="lib/jquery/dist/jquery.min.js"></script>
+    <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/handler.js"></script>
+    <script src="/js/notification.js"></script>
+    <script src="/js/session.js"></script>
+    <script src="/js/other.js"></script>
+    <script src="/js/worker.js"></script>
+    <script src="/js/writer.js"></script>
+    <script src="/js/events.js"></script>
+</body>
+
+</html>

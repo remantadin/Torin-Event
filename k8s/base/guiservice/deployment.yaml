@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gui
+  namespace: torin
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gui
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gui
+
+    spec:
+      containers:
+        - name: gui
+          image: torin/guiservice:1.0
+          imagePullPolicy: IfNotPresent
+          
+          ports:
+            - name: http
+              containerPort: 5002
+              protocol: TCP
+              
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms256m -Xmx1024m"
+              
+            - name: OTEL_SERVICE_NAME
+              value: "gui"
+
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment.name=prod,k8s.namespace.name=torin"
+
+          envFrom:
+            - configMapRef:
+                name: common-config
+            - configMapRef:
+                name: gui-config
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi

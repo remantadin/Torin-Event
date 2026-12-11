@@ -1,0 +1,49 @@
+
+name: Reactor CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'services/reactor/**'
+  pull_request:
+    paths:
+      - 'services/reactor/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: services/reactor
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Grant permission
+        run: chmod +x gradlew
+
+      - name: Build and test
+        run: ./gradlew build
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t torin/reactor:${GITHUB_SHA} \
+            -t torin/reactor:latest \
+            .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reactor-build
+          path: services/reactor/app/build/libs/*.jar
+          if-no-files-found: error

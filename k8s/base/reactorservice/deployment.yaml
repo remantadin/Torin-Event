@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reactor
+  namespace: torin
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: reactor
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: reactor
+
+    spec:
+      containers:
+        - name: reactor
+          image: torin/reactorservice:1.0
+          imagePullPolicy: IfNotPresent
+          
+          ports:
+            - name: http
+              containerPort: 5005
+              protocol: TCP
+              
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "prod"
+
+            - name: JAVA_TOOL_OPTIONS
+              value: "-Xms512m -Xmx1200m"
+              
+            - name: OTEL_SERVICE_NAME
+              value: "reactor"
+
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment.name=prod,k8s.namespace.name=torin"
+              
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: reactor-secret
+                  key: POSTGRES_USER
+                    
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: reactor-secret
+                  key: POSTGRES_PASSWORD
+                  
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: reactor-secret
+                  key: REDIS_PASSWORD
+
+          envFrom:
+            - configMapRef:
+                name: common-config
+             
+            - configMapRef:
+                name: reactor-config
+
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2"

@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: telegram
+  namespace: torin
+
+spec:
+  serviceName: telegram
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: telegram
+
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: telegram
+
+    spec:
+      containers:
+        - name: telegram
+          image: torin/telegramservice:1.0
+
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+              
+            - name: OTEL_METRICS_EXPORTER
+              value: "otlp"
+
+            - name: Worker__Id
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            - name: Worker__Hostname
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+                  
+            - name: Kafka__BootstrapServers
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: KAFKA_BOOTSTRAP_SERVERS
+                  
+            - name: Postgre__Database
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: POSTGRES_DB
+                  
+            - name: Postgre__Host
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: POSTGRES_HOST
+                  
+            - name: Postgre__Port
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: POSTGRES_PORT
+                  
+            - name: Postgre__User
+              valueFrom:
+                secretKeyRef:
+                  name: telegram-secret
+                  key: POSTGRES_USER
+                    
+            - name: Postgre__Password
+              valueFrom:
+                secretKeyRef:
+                  name: telegram-secret
+                  key: POSTGRES_PASSWORD
+
+          envFrom:
+            - configMapRef:
+                name: common-config
+            - configMapRef:
+                name: telegram-config
+          
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "1"

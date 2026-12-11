@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gui-config
+  namespace: torin
+data:
+  GUI_PORT: "5002"
+  MANAGER_HOST: "manager"
+  MANAGER_PORT: "5001"
+  KEY_FOR_LOGS_TO_WRITERS: "-1"

@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: manager
+  namespace: torin
+  labels:
+    app.kubernetes.io/name: manager
+spec:
+  type: ClusterIP
+
+  selector:
+    app.kubernetes.io/name: manager
+
+  ports:
+    - name: http
+      port: 5001
+      targetPort: 5001
+      protocol: TCP

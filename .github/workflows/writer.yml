@@ -1,0 +1,48 @@
+name: WriterService CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'services/writerservice/**'
+  pull_request:
+    paths:
+      - 'services/writerservice/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: services/writerservice
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Grant permission
+        run: chmod +x mvnw
+
+      - name: Test and package
+        run: ./mvnw clean package
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t torin/writerservice:${GITHUB_SHA} \
+            -t torin/writerservice:latest \
+            .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: writerservice-build
+          path: services/writerservice/target/*.jar
+          if-no-files-found: error

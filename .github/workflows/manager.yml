@@ -1,0 +1,48 @@
+name: ManagerService CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'services/managerservice/**'
+  pull_request:
+    paths:
+      - 'services/managerservice/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: services/managerservice
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Grant permission
+        run: chmod +x mvnw
+
+      - name: Test and package
+        run: ./mvnw clean package
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t torin/managerservice:${GITHUB_SHA} \
+            -t torin/managerservice:latest \
+            .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: managerservice-build
+          path: services/managerservice/target/*.jar
+          if-no-files-found: error

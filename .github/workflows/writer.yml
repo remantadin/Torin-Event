@@ -26,6 +26,11 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+          
+      - name: Check Docker
+        run: |
+          docker version
+          docker info
 
       - name: Grant permission
         run: chmod +x mvnw
